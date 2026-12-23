@@ -24,3 +24,6 @@ Open http://localhost:8000/docs to try the APIs.
 | API | Takes | Returns |
 |---|---|---|
 | `POST /detect` | `photo` file | The house as JSON |
+| `POST /estimate` | The house, and a material for each part | Size, quantity and cost of each part |
+
+Material and labour rates are in `app/rates.py`.

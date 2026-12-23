@@ -1,10 +1,11 @@
 import base64
 from io import BytesIO
-from typing import Literal
 
 from openai import OpenAI
 from PIL import Image
 from pydantic import BaseModel
+
+from app.house import House, ImageSize, Part, Scale
 
 PROMPT = """
 Trace the exterior of the main house in this photo as a list of flat parts.
@@ -26,35 +27,11 @@ Scale
 """
 
 
-class Part(BaseModel):
-    id: str
-    type: Literal["wall", "pillar", "parapet", "balcony", "roof_edge", "gate", "window", "door", "railing"]
-    label: str
-    parent: str | None
-    points: list[list[int]]
-
-
-class Scale(BaseModel):
-    partId: str
-    heightFt: float
-
-
 class Detection(BaseModel):
     """What the model returns."""
 
     scale: Scale
     parts: list[Part]
-
-
-class ImageSize(BaseModel):
-    width: int
-    height: int
-
-
-class House(Detection):
-    """The detected house, with points in photo pixels."""
-
-    image: ImageSize
 
 
 def detect_house(photo: bytes) -> House:
