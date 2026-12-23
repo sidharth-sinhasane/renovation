@@ -31,6 +31,7 @@ export const Scale = z.object({
 });
 
 export const House = z.object({
+  image: z.object({ width: z.number(), height: z.number() }),
   scale: Scale,
   parts: z.array(Part).describe("drawing order, back to front"),
 });

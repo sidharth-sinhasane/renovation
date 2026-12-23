@@ -1,14 +1,19 @@
 import OpenAI from "openai";
 import { zodTextFormat } from "openai/helpers/zod";
+import sharp from "sharp";
 import { z } from "zod";
 import { House } from "./house.ts";
 
 const MODEL = "gpt-6.1-terra";
+const MAX_SIDE = 1536;
 
 const Detection = z.object({
   problem: z.string().nullable().describe("why the photo cannot be used, or null"),
-  house: House.nullable(),
+  house: House.omit({ image: true }).nullable(),
 });
+
+/** The photo cannot be used. The message is written for the person who took it. */
+export class PhotoError extends Error {}
 
 const prompt = (width: number, height: number) => `
 Trace the exterior of the main house in this ${width}x${height} photo as a list of flat parts.
@@ -31,15 +36,18 @@ Scale
 - heightFt is its real height in feet. A normal door is 7.
 `;
 
-export async function detectHouse(image: string, width: number, height: number) {
+/** Takes a photo of a house and returns the house as data. Points are in the photo's own pixels. */
+export async function detectHouse(photo: Buffer): Promise<House> {
+  const { image, small, dataUrl } = await preparePhoto(photo);
+
   const response = await new OpenAI().responses.parse({
     model: MODEL,
     input: [
       {
         role: "user",
         content: [
-          { type: "input_text", text: prompt(width, height) },
-          { type: "input_image", image_url: image, detail: "high" },
+          { type: "input_text", text: prompt(small.width, small.height) },
+          { type: "input_image", image_url: dataUrl, detail: "high" },
         ],
       },
     ],
@@ -47,5 +55,32 @@ export async function detectHouse(image: string, width: number, height: number) 
   });
 
   if (!response.output_parsed) throw new Error("The model returned no result");
-  return response.output_parsed;
+  const { house, problem } = response.output_parsed;
+  if (!house) throw new PhotoError(problem ?? "No house was found in this photo.");
+
+  const enlarge = image.width / small.width;
+  const parts = house.parts.map((part) => ({
+    ...part,
+    points: part.points.map((point) => point.map((value) => Math.round(value * enlarge))),
+  }));
+  return { image, scale: house.scale, parts };
+}
+
+/** Turns the photo upright and makes a smaller copy for the model. */
+async function preparePhoto(photo: Buffer) {
+  try {
+    const upright = await sharp(photo).rotate().toBuffer({ resolveWithObject: true });
+    const small = await sharp(upright.data)
+      .resize({ width: MAX_SIDE, height: MAX_SIDE, fit: "inside", withoutEnlargement: true })
+      .jpeg({ quality: 90 })
+      .toBuffer({ resolveWithObject: true });
+
+    return {
+      image: { width: upright.info.width, height: upright.info.height },
+      small: small.info,
+      dataUrl: `data:image/jpeg;base64,${small.data.toString("base64")}`,
+    };
+  } catch {
+    throw new PhotoError("That file is not a photo we can read. Try a JPG or PNG.");
+  }
 }

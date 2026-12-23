@@ -10,12 +10,27 @@ Upload a photo of a house and get back an editable drawing with real sizes.
 
 `npm test` checks the size calculations.
 
+To get the JSON for a photo without the app:
+
+```bash
+npm run --silent detect -- path/to/house.jpg > house.json
+```
+
+In code, it is one function:
+
+```ts
+const house = await detectHouse(await readFile("house.jpg"));
+```
+
+It throws a `PhotoError` with a friendly message when the photo cannot be used.
+
 ## How it works
 
 The house is one JSON object, defined in `src/lib/house.ts`:
 
 ```json
 {
+  "image": { "width": 1600, "height": 1200 },
   "scale": { "partId": "door-1", "heightFt": 7 },
   "parts": [
     { "id": "wall-1", "type": "wall", "label": "Front wall", "parent": null,

@@ -4,6 +4,7 @@ import type { House } from "./house.ts";
 import { measure } from "./measure.ts";
 
 const house: House = {
+  image: { width: 1600, height: 1200 },
   scale: { partId: "door", heightFt: 7 },
   parts: [
     { id: "wall", type: "wall", label: "Wall", parent: null, points: [[200, 660], [1400, 660], [1400, 1100], [200, 1100]] },

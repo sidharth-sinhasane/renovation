@@ -25,7 +25,7 @@ export default function Home() {
     try {
       const photo = await readPhoto(file);
       setPhoto(photo);
-      const response = await fetch("/api/detect", { method: "POST", body: JSON.stringify(photo) });
+      const response = await fetch("/api/detect", { method: "POST", body: await (await fetch(photo.image)).blob() });
       const result = await response.json();
       if (response.ok) setHouse(result.house);
       else setProblem(result.problem);
