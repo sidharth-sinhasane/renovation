@@ -67,9 +67,9 @@ def estimate_cost(request: EstimateRequest) -> Estimate:
 
 def feet_per_pixel(house: House) -> float:
     for part in house.parts:
-        if part.id == house.scale.partId:
+        if part.id == house.scale.partId and box(part)[1] > 0:
             return house.scale.heightFt / box(part)[1]
-    raise ValueError("The part used for scale is missing from the house.")
+    raise ValueError("The part that sets the scale is missing or has no height.")
 
 
 def box(part: Part) -> tuple[int, int]:

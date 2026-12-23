@@ -17,7 +17,7 @@ export function MaterialPanel({ house, selectedId, choice, size, onSelect, onCho
   const options = selected ? OPTIONS[selected.type] : [];
 
   return (
-    <aside>
+    <>
       <label>
         Part
         <select value={selectedId ?? ""} onChange={(e) => onSelect(e.target.value)}>
@@ -64,6 +64,6 @@ export function MaterialPanel({ house, selectedId, choice, size, onSelect, onCho
           <button onClick={() => onChoose(undefined)}>Remove material</button>
         </>
       )}
-    </aside>
+    </>
   );
 }

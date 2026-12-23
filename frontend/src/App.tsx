@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
 import { detectHouse, type Estimate, estimateCost, type RateEdits } from "./api";
 import { CostTable } from "./CostTable";
-import type { House } from "./house";
+import type { House, Part } from "./house";
 import { HouseView } from "./HouseView";
 import { MaterialPanel } from "./MaterialPanel";
 import type { Choice, Material } from "./materials";
+import { PartEditor } from "./PartEditor";
 
 export function App() {
   const [photo, setPhoto] = useState<string>();
@@ -15,15 +16,20 @@ export function App() {
   const [selectedId, setSelectedId] = useState<string>();
   const [error, setError] = useState<string>();
   const loading = photo && !house;
+  const selected = house?.parts.find((part) => part.id === selectedId);
+  const size = estimate?.parts.find((part) => part.id === selectedId);
 
   useEffect(() => {
     if (!house) return;
     let latest = true; // ignores a reply that arrives after a newer change
-    estimateCost(house, choices, rates)
-      .then((estimate) => latest && (setEstimate(estimate), setError(undefined)))
-      .catch((error) => latest && setError(error.message));
+    const timer = setTimeout(() => {
+      estimateCost(house, choices, rates)
+        .then((estimate) => latest && (setEstimate(estimate), setError(undefined)))
+        .catch((error) => latest && setError(error.message));
+    }, 100); // waits for a pause while a corner is dragged
     return () => {
       latest = false;
+      clearTimeout(timer);
     };
   }, [house, choices, rates]);
 
@@ -45,6 +51,34 @@ export function App() {
   function choose(choice?: Choice) {
     const { [selectedId!]: _, ...others } = choices;
     setChoices(choice ? { ...others, [selectedId!]: choice } : others);
+  }
+
+  function changePart(part: Part) {
+    if (part.type !== selected!.type) choose(undefined); // the old material may not suit the new type
+    setHouse({ ...house!, parts: house!.parts.map((p) => (p.id === part.id ? part : p)) });
+  }
+
+  function addPart() {
+    const { width, height } = house!.image;
+    const [left, right, top, bottom] = [width * 0.4, width * 0.6, height * 0.4, height * 0.6].map(Math.round);
+    const part: Part = {
+      id: crypto.randomUUID(),
+      type: "wall",
+      label: "New part",
+      parent: null,
+      points: [[left, top], [right, top], [right, bottom], [left, bottom]],
+    };
+    setHouse({ ...house!, parts: [...house!.parts, part] });
+    setSelectedId(part.id);
+  }
+
+  function removePart(part: Part) {
+    setHouse({ ...house!, parts: house!.parts.filter((p) => p !== part) });
+    setSelectedId(undefined);
+  }
+
+  function sendToBack(part: Part) {
+    setHouse({ ...house!, parts: [part, ...house!.parts.filter((p) => p !== part)] });
   }
 
   function changeRate(material: Material, rate: { material?: number; labour?: number }) {
@@ -75,15 +109,37 @@ export function App() {
       )}
       {photo && house && (
         <div className="design">
-          <HouseView photo={photo} house={house} choices={choices} selectedId={selectedId} onSelect={setSelectedId} />
-          <MaterialPanel
+          <HouseView
+            photo={photo}
             house={house}
+            choices={choices}
             selectedId={selectedId}
-            choice={selectedId ? choices[selectedId] : undefined}
-            size={estimate?.parts.find((part) => part.id === selectedId)}
             onSelect={setSelectedId}
-            onChoose={choose}
+            onChange={changePart}
           />
+          <aside>
+            <MaterialPanel
+              house={house}
+              selectedId={selectedId}
+              choice={selectedId ? choices[selectedId] : undefined}
+              size={size}
+              onSelect={setSelectedId}
+              onChoose={choose}
+            />
+            {selected && (
+              <PartEditor
+                key={selected.id}
+                house={house}
+                part={selected}
+                heightFt={size?.heightFt}
+                onChange={changePart}
+                onMeasure={(heightFt) => setHouse({ ...house, scale: { partId: selected.id, heightFt } })}
+                onSendToBack={() => sendToBack(selected)}
+                onDelete={() => removePart(selected)}
+              />
+            )}
+            <button onClick={addPart}>Add a missing part</button>
+          </aside>
         </div>
       )}
       {house && estimate && <CostTable house={house} estimate={estimate} onRateChange={changeRate} />}

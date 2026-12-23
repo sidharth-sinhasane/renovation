@@ -37,9 +37,15 @@ button[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 1px
 .house g:hover .outline { stroke-opacity: 1; stroke-width: 3px; }
 .house .selected { fill: none; stroke: var(--accent); stroke-width: 3px; vector-effect: non-scaling-stroke; pointer-events: none; }
 
+.house .corner { fill: none; stroke: var(--accent); stroke-width: 18px; stroke-linecap: round; vector-effect: non-scaling-stroke; cursor: move; touch-action: none; }
+
 aside { display: grid; gap: 16px; }
 aside label { display: grid; gap: 4px; font-size: 14px; color: var(--muted); }
-aside select { width: 100%; color: var(--ink); }
+aside select, aside input { width: 100%; color: var(--ink); }
+summary { cursor: pointer; }
+details > * + * { margin-top: 12px; }
+details button { width: 100%; }
+button:disabled { opacity: 0.5; cursor: default; }
 .materials { display: grid; gap: 8px; }
 .materials button { text-align: left; }
 .colors { display: flex; flex-wrap: wrap; gap: 10px; }

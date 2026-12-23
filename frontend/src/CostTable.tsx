@@ -1,6 +1,7 @@
 import type { Estimate } from "./api";
 import type { House } from "./house";
 import { type Material, MATERIALS } from "./materials";
+import { NumberInput } from "./NumberInput";
 
 type Props = {
   house: House;
@@ -36,13 +37,11 @@ export function CostTable({ house, estimate, onRateChange }: Props) {
             const parts = costed.filter((part) => part.material === material);
             const rate = parts[0].rate!;
             const rateInput = (kind: "material" | "labour") => (
-              <input
-                type="number"
+              <NumberInput
                 min="0"
-                step="any"
                 aria-label={`${MATERIALS[material].label} ${kind} rate`}
                 defaultValue={rate[kind]}
-                onChange={(e) => e.target.value && e.target.validity.valid && onRateChange(material, { [kind]: Number(e.target.value) })}
+                onNumber={(value) => onRateChange(material, { [kind]: value })}
               />
             );
             return (
