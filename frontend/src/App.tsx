@@ -14,6 +14,7 @@ export function App() {
   const [rates, setRates] = useState<RateEdits>({});
   const [estimate, setEstimate] = useState<Estimate>();
   const [selectedId, setSelectedId] = useState<string>();
+  const [showBefore, setShowBefore] = useState(false);
   const [error, setError] = useState<string>();
   const loading = photo && !house;
   const selected = house?.parts.find((part) => part.id === selectedId);
@@ -39,6 +40,7 @@ export function App() {
     setChoices({});
     setEstimate(undefined);
     setSelectedId(undefined);
+    setShowBefore(false);
     setError(undefined);
     try {
       setHouse(await detectHouse(file));
@@ -90,12 +92,13 @@ export function App() {
       <header>
         <h1>House exterior planner</h1>
         {!loading && (
-          <label className="upload">
+          <label className="upload screen-only">
             {photo ? "Change photo" : "Upload photo"}
             <input type="file" accept="image/*" onChange={(e) => e.target.files?.[0] && upload(e.target.files[0])} />
           </label>
         )}
       </header>
+      <p className="print-only">Renovation estimate, {new Date().toLocaleDateString("en-IN", { dateStyle: "long" })}</p>
 
       {error && <p role="alert">{error}</p>}
       {!photo && (
@@ -109,15 +112,27 @@ export function App() {
       )}
       {photo && house && (
         <div className="design">
-          <HouseView
-            photo={photo}
-            house={house}
-            choices={choices}
-            selectedId={selectedId}
-            onSelect={setSelectedId}
-            onChange={changePart}
-          />
-          <aside>
+          <div className="photos">
+            <figure className={showBefore ? "" : "print-only"}>
+              <figcaption className="print-only">Before</figcaption>
+              <img className="house" src={photo} alt="Your house now" />
+            </figure>
+            <figure className={showBefore ? "print-only" : ""}>
+              <figcaption className="print-only">After</figcaption>
+              <HouseView
+                photo={photo}
+                house={house}
+                choices={choices}
+                selectedId={selectedId}
+                onSelect={setSelectedId}
+                onChange={changePart}
+              />
+            </figure>
+            <button className="screen-only" onClick={() => setShowBefore(!showBefore)}>
+              {showBefore ? "Show after" : "Show before"}
+            </button>
+          </div>
+          <aside className="screen-only">
             <MaterialPanel
               house={house}
               selectedId={selectedId}
@@ -142,7 +157,7 @@ export function App() {
           </aside>
         </div>
       )}
-      {house && estimate && <CostTable house={house} estimate={estimate} onRateChange={changeRate} />}
+      {house && estimate && <CostTable house={house} choices={choices} estimate={estimate} onRateChange={changeRate} />}
     </main>
   );
 }

@@ -1,10 +1,11 @@
 import type { Estimate } from "./api";
 import type { House } from "./house";
-import { type Material, MATERIALS } from "./materials";
+import { type Choice, colorName, type Material, MATERIALS } from "./materials";
 import { NumberInput } from "./NumberInput";
 
 type Props = {
   house: House;
+  choices: Record<string, Choice>;
   estimate: Estimate;
   onRateChange: (material: Material, rate: { material?: number; labour?: number }) => void;
 };
@@ -12,7 +13,7 @@ type Props = {
 const rupees = (amount: number) => `₹${amount.toLocaleString("en-IN")}`;
 
 /** Costs of the chosen materials, grouped by material. Rates can be edited. */
-export function CostTable({ house, estimate, onRateChange }: Props) {
+export function CostTable({ house, choices, estimate, onRateChange }: Props) {
   const costed = estimate.parts.filter((part) => part.material);
   const materials = [...new Set(costed.map((part) => part.material!))];
   const label = (id: string) => house.parts.find((part) => part.id === id)?.label;
@@ -56,7 +57,10 @@ export function CostTable({ house, estimate, onRateChange }: Props) {
                 </tr>
                 {parts.map((part) => (
                   <tr key={part.id}>
-                    <td>{label(part.id)}</td>
+                    <td>
+                      <i className="swatch" style={{ background: choices[part.id]?.color }} />
+                      {label(part.id)} <small>{choices[part.id] && colorName(choices[part.id])}</small>
+                    </td>
                     <td>{part.widthFt} × {part.heightFt} ft</td>
                     <td>{part.quantity} {rate.unit}</td>
                     <td>{rupees(part.materialCost)}</td>
@@ -76,6 +80,7 @@ export function CostTable({ house, estimate, onRateChange }: Props) {
         This is a rough estimate. Quantities leave out windows and doors and include wastage. Sizes assume the{" "}
         {label(house.scale.partId)?.toLowerCase()} is {house.scale.heightFt} ft tall.
       </p>
+      <button className="screen-only" onClick={() => window.print()}>Print or save as PDF</button>
     </section>
   );
 }

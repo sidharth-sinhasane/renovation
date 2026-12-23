@@ -33,3 +33,7 @@ export const OPTIONS: Record<Part["type"], Material[]> = {
   railing: ["glass-railing", "metal-railing"],
   window: [],
 };
+
+export function colorName({ material, color }: Choice) {
+  return Object.entries(MATERIALS[material].colors).find(([, value]) => value === color)?.[0];
+}

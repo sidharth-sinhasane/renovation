@@ -28,11 +28,8 @@ export function HouseView({ photo, house, choices, selectedId, onSelect, onChang
   }
 
   return (
-    <svg className="house" viewBox={`0 0 ${width} ${height}`}>
+    <svg className="house" viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="xMinYMin">
       <defs>
-        <pattern id="photo" patternUnits="userSpaceOnUse" width={width} height={height}>
-          <image href={photo} width={width} height={height} />
-        </pattern>
         <Patterns scale={width / 1000} />
       </defs>
       <image href={photo} width={width} height={height} />
@@ -40,11 +37,12 @@ export function HouseView({ photo, house, choices, selectedId, onSelect, onChang
       {/* Parts come back to front. Each one redraws its bit of the photo, so it covers the colour of parts behind it. */}
       {house.parts.map((part) => {
         const points = part.points.join(" ");
+        const clipPath = `polygon(${part.points.map(([x, y]) => `${x}px ${y}px`)})`;
         const choice = choices[part.id];
         const isRailing = part.type === "railing";
         return (
           <g key={part.id} onClick={() => onSelect(part.id)}>
-            {!isRailing && <polygon points={points} fill="url(#photo)" className={choice && "base"} />}
+            {!isRailing && <image href={photo} width={width} height={height} style={{ clipPath }} className={choice && "base"} />}
             {choice && <polygon points={points} fill={choice.color} className={isRailing ? "railing" : "color"} />}
             {choice && <polygon points={points} fill={`url(#${choice.material})`} />}
             <polygon points={points} className="outline">

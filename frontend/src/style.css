@@ -58,10 +58,40 @@ th, td { padding: 8px 12px; text-align: right; border-bottom: 1px solid var(--li
 th:first-child, td:first-child { text-align: left; }
 thead th { font-size: 14px; font-weight: 500; color: var(--muted); }
 .material { background: #f1ebe2; font-weight: 600; }
-.material small { font-weight: 400; color: var(--muted); margin-left: 6px; }
 .material input { width: 88px; padding: 4px 8px; text-align: right; }
 .total { display: flex; justify-content: space-between; padding: 0 12px; font-size: 20px; font-weight: 700; }
 
+small { font-weight: 400; color: var(--muted); margin-left: 4px; }
+.swatch { display: inline-block; width: 14px; height: 14px; margin-right: 8px; border: 1px solid var(--line); border-radius: 3px; vertical-align: -2px; }
+
+.cost button { justify-self: start; }
+
+.photos { display: grid; gap: 12px; justify-items: start; }
+.photos figure { width: 100%; }
+
 @media (max-width: 800px) {
   .design { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media screen {
+  .print-only { display: none; }
+}
+
+/* The printed page is the report: both photos, then the costs. */
+@page { margin: 12mm; }
+@media print {
+  * { print-color-adjust: exact; }
+  body { background: #fff; font-size: 13px; }
+  main { padding: 0; }
+  .screen-only, .house .outline, .house .selected, .house .corner { display: none; }
+  main, .design, .photos, .cost { display: block; }
+  .house { max-height: 105mm; object-fit: contain; object-position: left; border-radius: 0; }
+  figcaption { margin: 12px 0 4px; font-weight: 600; }
+  .cost { break-before: page; }
+  .total { margin: 12px 0; }
+  th, td { padding: 5px 8px; }
+  td + td { white-space: nowrap; }
+  figure, tr { break-inside: avoid; }
+  .scroll { overflow: visible; }
+  .material input { border: none; background: none; padding: 0; }
 }
