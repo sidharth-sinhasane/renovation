@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 850" role="img" aria-label="The photo goes to the server, the house comes back, the house and materials go to the server, and the cost comes back." font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <defs><marker id="ink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2c241c"/></marker><marker id="ai" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#d9480f"/></marker></defs>
+  <rect width="860" height="850" fill="#fff"/>
+  <rect x="10" y="16" width="120" height="42" rx="10" fill="#f4efe7" stroke="none" stroke-width="1.5"/>
+  <text x="70" y="43" font-size="16" font-weight="700" fill="#2c241c" text-anchor="middle">Browser</text>
+  <rect x="730" y="16" width="120" height="42" rx="10" fill="#e9f0ee" stroke="none" stroke-width="1.5"/>
+  <text x="790" y="43" font-size="16" font-weight="700" fill="#2c241c" text-anchor="middle">Server</text>
+  <line x1="70" y1="58" x2="70" y2="834" stroke="#8a7f73" stroke-width="1.5"/>
+  <line x1="790" y1="58" x2="790" y2="834" stroke="#8a7f73" stroke-width="1.5"/>
+  <text x="430" y="92" font-size="16" font-weight="700" fill="#2c241c" text-anchor="middle">POST /detect: the photo</text>
+  <line x1="76" y1="106" x2="784" y2="106" stroke="#2c241c" stroke-width="2" marker-end="url(#ink)"/>
+  <text x="430" y="162" font-size="16" font-weight="700" fill="#2c241c" text-anchor="middle">The house</text>
+  <line x1="784" y1="176" x2="76" y2="176" stroke="#2c241c" stroke-width="2" marker-end="url(#ink)"/>
+  <rect x="130" y="192" width="600" height="211" rx="10" fill="#faf8f4" stroke="#d9d1c5" stroke-width="1.5"/>
+  <text x="150" y="219" font-size="13.5" font-weight="400" fill="#2c241c" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace">{</text>
+  <text x="166" y="240" font-size="13.5" font-weight="400" fill="#2c241c" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace">"scale": { "partId": "door", "heightFt": 7 },</text>
+  <text x="166" y="261" font-size="13.5" font-weight="400" fill="#2c241c" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace">"parts": [</text>
+  <text x="182" y="282" font-size="13.5" font-weight="400" fill="#2c241c" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace">{ "id": "wall", "type": "wall",</text>
+  <text x="198" y="303" font-size="13.5" font-weight="400" fill="#2c241c" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace">"points": [[100,100], [500,100], [500,300], [100,300]] },</text>
+  <text x="182" y="324" font-size="13.5" font-weight="400" fill="#2c241c" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace">{ "id": "door", "type": "door", "parent": "wall",</text>
+  <text x="198" y="345" font-size="13.5" font-weight="400" fill="#2c241c" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace">"points": [[200,160], [280,160], [280,300], [200,300]] }</text>
+  <text x="166" y="366" font-size="13.5" font-weight="400" fill="#2c241c" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace">]</text>
+  <text x="150" y="387" font-size="13.5" font-weight="400" fill="#2c241c" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace">}</text>
+  <text x="430" y="443" font-size="16" font-weight="700" fill="#2c241c" text-anchor="middle">POST /estimate: the house and the materials picked</text>
+  <line x1="76" y1="457" x2="784" y2="457" stroke="#2c241c" stroke-width="2" marker-end="url(#ink)"/>
+  <rect x="130" y="473" width="600" height="106" rx="10" fill="#faf8f4" stroke="#d9d1c5" stroke-width="1.5"/>
+  <text x="150" y="500" font-size="13.5" font-weight="400" fill="#2c241c" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace">{</text>
+  <text x="166" y="521" font-size="13.5" font-weight="400" fill="#2c241c" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace">"house": { the same house as above },</text>
+  <text x="166" y="542" font-size="13.5" font-weight="400" fill="#2c241c" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace">"choices": { "wall": "paint" }</text>
+  <text x="150" y="563" font-size="13.5" font-weight="400" fill="#2c241c" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace">}</text>
+  <text x="430" y="619" font-size="16" font-weight="700" fill="#2c241c" text-anchor="middle">The cost</text>
+  <line x1="784" y1="633" x2="76" y2="633" stroke="#2c241c" stroke-width="2" marker-end="url(#ink)"/>
+  <rect x="130" y="649" width="600" height="169" rx="10" fill="#faf8f4" stroke="#d9d1c5" stroke-width="1.5"/>
+  <text x="150" y="676" font-size="13.5" font-weight="400" fill="#2c241c" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace">{</text>
+  <text x="166" y="697" font-size="13.5" font-weight="400" fill="#2c241c" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace">"parts": [</text>
+  <text x="182" y="718" font-size="13.5" font-weight="400" fill="#2c241c" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace">{ "id": "wall", "widthFt": 20, "heightFt": 10,</text>
+  <text x="198" y="739" font-size="13.5" font-weight="400" fill="#2c241c" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace">"netArea": 172, "material": "paint", "total": 5470 }</text>
+  <text x="166" y="760" font-size="13.5" font-weight="400" fill="#2c241c" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace">],</text>
+  <text x="166" y="781" font-size="13.5" font-weight="400" fill="#2c241c" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace">"grandTotal": 5470</text>
+  <text x="150" y="802" font-size="13.5" font-weight="400" fill="#2c241c" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace">}</text>
+</svg>
