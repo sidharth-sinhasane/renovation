@@ -66,17 +66,17 @@ export async function detectHouse(photo: Buffer): Promise<House> {
   return { image, scale: house.scale, parts };
 }
 
-/** Turns the photo upright and makes a smaller copy for the model. */
+/** Makes a smaller copy of the photo for the model. */
 async function preparePhoto(photo: Buffer) {
   try {
-    const upright = await sharp(photo).rotate().toBuffer({ resolveWithObject: true });
-    const small = await sharp(upright.data)
+    const { width, height } = await sharp(photo).metadata();
+    const small = await sharp(photo)
       .resize({ width: MAX_SIDE, height: MAX_SIDE, fit: "inside", withoutEnlargement: true })
       .jpeg({ quality: 90 })
       .toBuffer({ resolveWithObject: true });
 
     return {
-      image: { width: upright.info.width, height: upright.info.height },
+      image: { width, height },
       small: small.info,
       dataUrl: `data:image/jpeg;base64,${small.data.toString("base64")}`,
     };
