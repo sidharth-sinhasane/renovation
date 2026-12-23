@@ -2,16 +2,22 @@ import { useState } from "react";
 import { detectHouse } from "./api";
 import type { House } from "./house";
 import { HouseView } from "./HouseView";
+import { MaterialPanel } from "./MaterialPanel";
+import type { Choice } from "./materials";
 
 export function App() {
   const [photo, setPhoto] = useState<string>();
   const [house, setHouse] = useState<House>();
+  const [choices, setChoices] = useState<Record<string, Choice>>({});
+  const [selectedId, setSelectedId] = useState<string>();
   const [error, setError] = useState<string>();
   const loading = photo && !house;
 
   async function upload(file: File) {
     setPhoto(URL.createObjectURL(file));
     setHouse(undefined);
+    setChoices({});
+    setSelectedId(undefined);
     setError(undefined);
     try {
       setHouse(await detectHouse(file));
@@ -21,12 +27,17 @@ export function App() {
     }
   }
 
+  function choose(choice?: Choice) {
+    const { [selectedId!]: _, ...others } = choices;
+    setChoices(choice ? { ...others, [selectedId!]: choice } : others);
+  }
+
   return (
     <main>
       <header>
         <h1>House exterior planner</h1>
         {!loading && (
-          <label className="button">
+          <label className="upload">
             {photo ? "Change photo" : "Upload photo"}
             <input type="file" accept="image/*" onChange={(e) => e.target.files?.[0] && upload(e.target.files[0])} />
           </label>
@@ -34,13 +45,27 @@ export function App() {
       </header>
 
       {error && <p role="alert">{error}</p>}
-      {photo ? (
-        <HouseView photo={photo} house={house} />
-      ) : (
+      {!photo && (
         <p className="empty">Upload a photo of your house. Stand straight in front of it and fit the whole building in.</p>
       )}
-      {loading && <p role="status">Finding walls, windows and doors. This takes about 30 seconds.</p>}
-      {house && <p role="status">Found {house.parts.length} parts. Hover over one to see its name.</p>}
+      {loading && (
+        <>
+          <img className="house" src={photo} alt="Your house" />
+          <p role="status">Finding walls, windows and doors. This takes about 30 seconds.</p>
+        </>
+      )}
+      {photo && house && (
+        <div className="design">
+          <HouseView photo={photo} house={house} choices={choices} selectedId={selectedId} onSelect={setSelectedId} />
+          <MaterialPanel
+            house={house}
+            selectedId={selectedId}
+            choice={selectedId ? choices[selectedId] : undefined}
+            onSelect={setSelectedId}
+            onChoose={choose}
+          />
+        </div>
+      )}
     </main>
   );
 }

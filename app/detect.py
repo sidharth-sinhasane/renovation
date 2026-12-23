@@ -15,6 +15,7 @@ Parts
 - x and y go from 0 to 1000 across the photo. [0, 0] is top left and [1000, 1000] is bottom right.
 - Make one wall per floor and per facade direction. Trace it as if nothing covered it.
 - List windows, doors and pillars as separate parts.
+- Always include the compound wall, its gate and gate pillars. They stand in front, so they come last.
 - A balcony is only the solid slab face. Its railing is a separate part.
 - Trace straight through wires, branches and vehicles.
 - Skip ceilings, small decorative holes and neighbouring buildings.
