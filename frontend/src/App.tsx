@@ -1,22 +1,37 @@
-import { useState } from "react";
-import { detectHouse } from "./api";
+import { useEffect, useState } from "react";
+import { detectHouse, type Estimate, estimateCost, type RateEdits } from "./api";
+import { CostTable } from "./CostTable";
 import type { House } from "./house";
 import { HouseView } from "./HouseView";
 import { MaterialPanel } from "./MaterialPanel";
-import type { Choice } from "./materials";
+import type { Choice, Material } from "./materials";
 
 export function App() {
   const [photo, setPhoto] = useState<string>();
   const [house, setHouse] = useState<House>();
   const [choices, setChoices] = useState<Record<string, Choice>>({});
+  const [rates, setRates] = useState<RateEdits>({});
+  const [estimate, setEstimate] = useState<Estimate>();
   const [selectedId, setSelectedId] = useState<string>();
   const [error, setError] = useState<string>();
   const loading = photo && !house;
+
+  useEffect(() => {
+    if (!house) return;
+    let latest = true; // ignores a reply that arrives after a newer change
+    estimateCost(house, choices, rates)
+      .then((estimate) => latest && (setEstimate(estimate), setError(undefined)))
+      .catch((error) => latest && setError(error.message));
+    return () => {
+      latest = false;
+    };
+  }, [house, choices, rates]);
 
   async function upload(file: File) {
     setPhoto(URL.createObjectURL(file));
     setHouse(undefined);
     setChoices({});
+    setEstimate(undefined);
     setSelectedId(undefined);
     setError(undefined);
     try {
@@ -30,6 +45,10 @@ export function App() {
   function choose(choice?: Choice) {
     const { [selectedId!]: _, ...others } = choices;
     setChoices(choice ? { ...others, [selectedId!]: choice } : others);
+  }
+
+  function changeRate(material: Material, rate: { material?: number; labour?: number }) {
+    setRates({ ...rates, [material]: { ...rates[material], ...rate } });
   }
 
   return (
@@ -61,11 +80,13 @@ export function App() {
             house={house}
             selectedId={selectedId}
             choice={selectedId ? choices[selectedId] : undefined}
+            size={estimate?.parts.find((part) => part.id === selectedId)}
             onSelect={setSelectedId}
             onChoose={choose}
           />
         </div>
       )}
+      {house && estimate && <CostTable house={house} estimate={estimate} onRateChange={changeRate} />}
     </main>
   );
 }

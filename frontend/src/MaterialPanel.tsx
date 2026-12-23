@@ -1,3 +1,4 @@
+import type { PartEstimate } from "./api";
 import type { House } from "./house";
 import { type Choice, MATERIALS, OPTIONS } from "./materials";
 
@@ -5,12 +6,13 @@ type Props = {
   house: House;
   selectedId?: string;
   choice?: Choice;
+  size?: PartEstimate;
   onSelect: (id: string) => void;
   onChoose: (choice?: Choice) => void;
 };
 
 /** Picks the material and colour of the selected part. */
-export function MaterialPanel({ house, selectedId, choice, onSelect, onChoose }: Props) {
+export function MaterialPanel({ house, selectedId, choice, size, onSelect, onChoose }: Props) {
   const selected = house.parts.find((part) => part.id === selectedId);
   const options = selected ? OPTIONS[selected.type] : [];
 
@@ -26,6 +28,11 @@ export function MaterialPanel({ house, selectedId, choice, onSelect, onChoose }:
         </select>
       </label>
 
+      {size && (
+        <p>
+          <strong>{size.widthFt} × {size.heightFt} ft</strong>, {size.netArea} sq ft
+        </p>
+      )}
       {selected && options.length === 0 && <p>This part keeps its original look.</p>}
 
       <div className="materials">

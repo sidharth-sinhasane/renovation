@@ -12,7 +12,7 @@ main { max-width: 1280px; margin: 0 auto; padding: 24px; display: grid; gap: 16p
 header { display: flex; justify-content: space-between; align-items: center; gap: 16px; min-height: 40px; }
 h1 { font-size: 20px; }
 
-button, select { font: inherit; color: inherit; background: #fff; border: 1px solid var(--line); border-radius: 6px; padding: 8px 12px; }
+button, select, input { font: inherit; color: inherit; background: #fff; border: 1px solid var(--line); border-radius: 6px; padding: 8px 12px; }
 button { cursor: pointer; }
 button:hover { border-color: var(--muted); }
 button[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
@@ -22,7 +22,7 @@ button[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 1px
 .upload input { position: absolute; width: 1px; opacity: 0; }
 
 .empty { border: 1px dashed var(--muted); border-radius: 8px; padding: 96px 24px; text-align: center; color: var(--muted); }
-[role="status"] { color: var(--muted); }
+[role="status"], .hint { color: var(--muted); }
 [role="alert"] { background: #fdecea; border-radius: 6px; padding: 12px 16px; }
 
 .design { display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 24px; align-items: start; }
@@ -44,6 +44,17 @@ aside select { width: 100%; color: var(--ink); }
 .materials button { text-align: left; }
 .colors { display: flex; flex-wrap: wrap; gap: 10px; }
 .colors button { width: 36px; height: 36px; padding: 0; border-radius: 50%; }
+
+.cost { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.scroll { overflow-x: auto; }
+table { width: 100%; min-width: 640px; border-collapse: collapse; background: #fff; font-variant-numeric: tabular-nums; }
+th, td { padding: 8px 12px; text-align: right; border-bottom: 1px solid var(--line); }
+th:first-child, td:first-child { text-align: left; }
+thead th { font-size: 14px; font-weight: 500; color: var(--muted); }
+.material { background: #f1ebe2; font-weight: 600; }
+.material small { font-weight: 400; color: var(--muted); margin-left: 6px; }
+.material input { width: 88px; padding: 4px 8px; text-align: right; }
+.total { display: flex; justify-content: space-between; padding: 0 12px; font-size: 20px; font-weight: 700; }
 
 @media (max-width: 800px) {
   .design { grid-template-columns: minmax(0, 1fr); }
