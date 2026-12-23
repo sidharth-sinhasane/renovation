@@ -1,8 +1,11 @@
-# House detection
+# House renovation
 
-`detectHouse(imagePath)` takes a photo of a house and returns it as JSON.
+- `app`: backend, in Python
+- `frontend`: web app, in TypeScript (not started)
 
-Needs Node 22.18 or newer. Create a file named `.env` with your OpenAI key:
+## Run the backend
+
+Create a file named `.env` in this folder with your OpenAI key:
 
 ```
 OPENAI_API_KEY=sk-...
@@ -11,6 +14,16 @@ OPENAI_API_KEY=sk-...
 Then:
 
 ```bash
-npm install
-node --env-file=.env -e "import('./detectHouse.ts').then(m => m.detectHouse('house.jpg')).then(h => console.log(JSON.stringify(h, null, 2)))"
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r app/requirements.txt
+uvicorn app.main:app --reload --env-file .env
 ```
+
+Open http://localhost:8000/docs to try the APIs.
+
+## APIs
+
+| API | Takes | Returns |
+|---|---|---|
+| `POST /detect` | `photo` file | The house as JSON |
