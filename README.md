@@ -1,7 +1,7 @@
 # House renovation
 
 - `app`: backend, in Python
-- `frontend`: web app, in TypeScript (not started)
+- `frontend`: web app, in React and TypeScript
 
 ## Run the backend
 
@@ -18,6 +18,18 @@ uv run uvicorn app.main:app --reload --env-file .env
 ```
 
 Open http://localhost:8000/docs to try the APIs.
+
+## Run the frontend
+
+Keep the backend running. In a second terminal:
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Open http://localhost:5173.
 
 ## APIs
 
