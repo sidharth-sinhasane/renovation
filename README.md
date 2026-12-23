@@ -2,9 +2,15 @@
 
 `detectHouse(imagePath)` takes a photo of a house and returns it as JSON.
 
-Copy `.env.example` to `.env`, add your OpenAI key, then:
+Needs Node 22.18 or newer. Create a file named `.env` with your OpenAI key:
+
+```
+OPENAI_API_KEY=sk-...
+```
+
+Then:
 
 ```bash
 npm install
-node --env-file=.env -e 'import("./detectHouse.ts").then(async (m) => console.log(JSON.stringify(await m.detectHouse("house.jpg"), null, 2)))'
+node --env-file=.env -e "import('./detectHouse.ts').then(m => m.detectHouse('house.jpg')).then(h => console.log(JSON.stringify(h, null, 2)))"
 ```
