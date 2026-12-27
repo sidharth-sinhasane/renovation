@@ -751,6 +751,7 @@ placeCar(14);camX=car.x;camY=car.y;
 showMenu();
 const boot=d=>{if(d&&d.cpIdx){cpIdx=d.cpIdx;time=d.time||0;stalls=d.stalls||0;grinds=d.grinds||0;recovers=d.recovers||0;placeCar(SECT[cpIdx].x+5);}};
 if(hot&&hot.ready)hot.ready(boot);
+let last=performance.now();
 function frame(now){
  const dt=Math.min(1/30,(now-last)/1000);last=now;
  if(state==='play'||state==='finish'||state==='menu')update(dt);
