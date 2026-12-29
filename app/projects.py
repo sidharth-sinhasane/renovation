@@ -10,7 +10,7 @@ from openai import OpenAIError
 from pydantic import BaseModel, Field
 from sqlmodel import select
 
-from app.auth import CurrentUser
+from app.auth import CurrentUser, account
 from app.db import Db, Project, now
 from app.design import Design
 from app.detect import detect_house
@@ -76,10 +76,11 @@ def list_projects(user: CurrentUser, db: Db) -> list[ProjectCard]:
 @router.post("", status_code=201)
 def create_project(photo: UploadFile, user: CurrentUser, db: Db) -> OpenProject:
     """Takes a photo of a house, finds its parts and saves them as a new project."""
+    if not account(user).canAddPhotos:
+        raise HTTPException(403, "This account cannot add photos.")
     try:
         cleaned = clean_photo(photo.file.read())
-        limit(db, f"photos {user.id}", 20, DAY, "You can add 20 photos a day. Please come back tomorrow.")
-        limit(db, "photos", 200, DAY, "Too many people are adding photos today. Please come back tomorrow.")
+        limit(db, f"photos {user.id}", 50, DAY, "This account can add 50 photos a day. Please come back tomorrow.")
         house = detect_house(cleaned)
     except BadPhoto as problem:
         raise HTTPException(400, str(problem))

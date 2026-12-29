@@ -5,7 +5,7 @@ PHOTO = {"photo": photo(800, 600)}
 
 def test_login(new_user):
     browser = new_user("Asha@example.com")
-    assert browser.get("/api/me").json() == {"email": "asha@example.com"}
+    assert browser.get("/api/me").json() == {"email": "asha@example.com", "canAddPhotos": True}
 
     browser.post("/api/logout")
     assert browser.get("/api/projects").status_code == 401
@@ -58,6 +58,14 @@ def test_photo_is_deleted_with_the_last_copy(new_user, photos):
     assert len(photos) == 0
 
 
+def test_only_invited_accounts_can_add_photos(new_user):
+    assert new_user("demo@example.com").post("/api/projects", files=PHOTO).status_code == 201
+
+    guest = new_user("ravi@example.com")
+    assert guest.get("/api/me").json()["canAddPhotos"] is False
+    assert guest.post("/api/projects", files=PHOTO).status_code == 403
+
+
 def test_daily_photo_limit(new_user):
     browser = new_user("asha@example.com")
-    assert [browser.post("/api/projects", files=PHOTO).status_code for _ in range(21)] == [201] * 20 + [429]
+    assert [browser.post("/api/projects", files=PHOTO).status_code for _ in range(51)] == [201] * 50 + [429]

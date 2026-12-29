@@ -1,5 +1,6 @@
 """Sign up, log in and log out. A logged-in browser holds a random token in a cookie."""
 
+import os
 import secrets
 from datetime import UTC, datetime, timedelta
 from hashlib import sha256
@@ -15,6 +16,7 @@ from app.db import Db, LoginSession, User, engine
 from app.limits import limit
 
 LIFETIME = timedelta(days=30)
+PHOTO_ACCOUNTS = os.environ["PHOTO_ACCOUNTS"].lower().replace(",", " ").split()  # only these may use the AI
 
 passwords = PasswordHash.recommended()
 router = APIRouter(prefix="/api")
@@ -28,6 +30,7 @@ class Credentials(BaseModel):
 
 class Account(BaseModel):
     email: str
+    canAddPhotos: bool
 
 
 def current_user(token: Token = "") -> User:
@@ -72,7 +75,7 @@ def logout(db: Db, response: Response, token: Token = "") -> None:
 
 @router.get("/me")
 def me(user: CurrentUser) -> Account:
-    return Account(email=user.email)
+    return account(user)
 
 
 def start_session(user: User, db: Session, response: Response) -> Account:
@@ -80,7 +83,11 @@ def start_session(user: User, db: Session, response: Response) -> Account:
     db.add(LoginSession(token_hash=hash_token(token), user_id=user.id, expires_at=datetime.now(UTC) + LIFETIME))
     db.commit()
     response.set_cookie("session", token, max_age=int(LIFETIME.total_seconds()), httponly=True, secure=True, samesite="lax")
-    return Account(email=user.email)
+    return account(user)
+
+
+def account(user: User) -> Account:
+    return Account(email=user.email, canAddPhotos=user.email in PHOTO_ACCOUNTS)
 
 
 def hash_token(token: str) -> str:

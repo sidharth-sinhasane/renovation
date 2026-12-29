@@ -29,7 +29,10 @@ STORAGE_REGION=ap-southeast-1
 STORAGE_KEY_ID=...
 STORAGE_SECRET_KEY=...
 STORAGE_BUCKET=photos
+PHOTO_ACCOUNTS=you@example.com,demo@example.com
 ```
+
+Reading a photo uses paid AI, so only the accounts in `PHOTO_ACCOUNTS` can add photos. Sign up with those emails right after the first start, before anyone else can.
 
 Start the backend. It creates its tables by itself, and http://localhost:8000/docs lists the APIs.
 
@@ -97,4 +100,4 @@ A small example: one wall, one door, and the wall gets painted. Some fields are 
 - Where two walls overlap in the photo, both are counted in full.
 - Materials are drawn over the photo, so strong stains and shadows still show through.
 - There is no password reset yet.
-- Each user can add 20 photos a day, and all users together 200, to keep the AI cost under control.
+- Only invited accounts can add photos, up to 50 a day each, to keep the AI cost under control.

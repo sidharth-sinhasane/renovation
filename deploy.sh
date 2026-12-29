@@ -14,7 +14,7 @@ settings=$(uv run python - <<'PY'
 import json
 from dotenv import dotenv_values
 
-names = ["OPENAI_API_KEY", "DATABASE_URL", "STORAGE_ENDPOINT", "STORAGE_REGION", "STORAGE_KEY_ID", "STORAGE_SECRET_KEY", "STORAGE_BUCKET"]
+names = ["OPENAI_API_KEY", "DATABASE_URL", "STORAGE_ENDPOINT", "STORAGE_REGION", "STORAGE_KEY_ID", "STORAGE_SECRET_KEY", "STORAGE_BUCKET", "PHOTO_ACCOUNTS"]
 env = dotenv_values(".env")
 if missing := [name for name in names if not env.get(name)]:
     raise SystemExit(f"Missing in .env: {', '.join(missing)}")

@@ -38,7 +38,7 @@ export function Projects({ user, onLogOut }: { user: User; onLogOut: () => void 
     }
   }
 
-  const upload = (
+  const upload = user.canAddPhotos && (
     <label className="primary upload">
       Upload a photo
       <input type="file" accept="image/*,.heic,.heif" onChange={start} />
@@ -70,7 +70,13 @@ export function Projects({ user, onLogOut }: { user: User; onLogOut: () => void 
       {error && <p role="alert">{error}</p>}
       {!projects && !error && <p className="center" role="status">Loading your projects…</p>}
 
-      {projects?.length === 0 && (
+      {!user.canAddPhotos && (
+        <section className="empty">
+          <h2>New photos are by invitation</h2>
+          <p>This is a demo, and reading a photo uses paid AI. To try it, log out and log in with the demo account you were given.</p>
+        </section>
+      )}
+      {user.canAddPhotos && projects?.length === 0 && (
         <section className="empty">
           <h2>Start with a photo of your house</h2>
           <p>Stand straight in front of it, in daylight, and fit the whole building in. A door that is fully visible helps us judge the size.</p>

@@ -2,6 +2,7 @@
 
 import os
 
+os.environ["PHOTO_ACCOUNTS"] = "asha@example.com, Demo@example.com"
 os.environ["DATABASE_URL"] = "postgresql://postgres:test@localhost:5433/postgres"
 os.environ.update(
     STORAGE_ENDPOINT="http://test", STORAGE_REGION="test", STORAGE_KEY_ID="test", STORAGE_SECRET_KEY="test", STORAGE_BUCKET="test"

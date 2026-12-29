@@ -1,7 +1,7 @@
 import type { House } from "./house";
 import type { Choice, Material } from "./materials";
 
-export type User = { email: string };
+export type User = { email: string; canAddPhotos: boolean };
 
 /** Prices the user changed. The backend uses its own for anything left out. */
 export type RateEdits = Partial<Record<Material, { material?: number; labour?: number }>>;
