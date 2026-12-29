@@ -6,6 +6,10 @@ dependencies = [
     "fastapi>=0.168.4",
     "openai>=3.76.1",
     "pillow>=13.0.0",
+    "psycopg[binary]>=3.3.11",
+    "pwdlib[argon2]>=0.4.2",
+    "pydantic[email]>=2.14.4",
     "python-multipart>=0.0.37",
+    "sqlmodel>=0.0.55",
     "uvicorn[standard]>=0.58.0",
 ]

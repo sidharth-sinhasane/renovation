@@ -1,14 +1,34 @@
 import type { House } from "./house";
 import type { Choice, Material } from "./materials";
 
-export async function detectHouse(photo: File): Promise<House> {
+/** Calls the backend. On failure it throws the backend's own message, or the given one if there is none. */
+async function send(path: string, init: RequestInit, failure: string) {
+  const response = await fetch(`/api${path}`, init).catch(() => undefined);
+  const body = await response?.json().catch(() => undefined);
+  if (response?.ok) return body;
+  throw new Error(typeof body?.detail === "string" ? body.detail : failure);
+}
+
+function post(body: object): RequestInit {
+  return { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) };
+}
+
+export type User = { email: string };
+
+export const getUser = (): Promise<User> => send("/me", {}, "Please log in.");
+
+export const signUp = (email: string, password: string): Promise<User> =>
+  send("/signup", post({ email, password }), "Signing up failed. Please check your email and try again.");
+
+export const logIn = (email: string, password: string): Promise<User> =>
+  send("/login", post({ email, password }), "Logging in failed. Please check your email and try again.");
+
+export const logOut = (): Promise<void> => send("/logout", { method: "POST" }, "Logging out failed. Please try again.");
+
+export function detectHouse(photo: File): Promise<House> {
   const body = new FormData();
   body.append("photo", photo);
-
-  const response = await fetch("/detect", { method: "POST", body });
-  if (response.status === 400) throw new Error((await response.json()).detail);
-  if (!response.ok) throw new Error("Reading the photo failed. Please try again.");
-  return response.json();
+  return send("/detect", { method: "POST", body }, "Reading the photo failed. Please try again.");
 }
 
 /** Prices the user changed. The backend uses its own for anything left out. */
@@ -29,14 +49,7 @@ export type PartEstimate = {
 
 export type Estimate = { parts: PartEstimate[]; grandTotal: number };
 
-export async function estimateCost(house: House, choices: Record<string, Choice>, rates: RateEdits): Promise<Estimate> {
+export function estimateCost(house: House, choices: Record<string, Choice>, rates: RateEdits): Promise<Estimate> {
   const materials = Object.fromEntries(Object.entries(choices).map(([id, choice]) => [id, choice.material]));
-
-  const response = await fetch("/estimate", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ house, choices: materials, rates }),
-  });
-  if (!response.ok) throw new Error("Working out the cost failed. Please try again.");
-  return response.json();
+  return send("/estimate", post({ house, choices: materials, rates }), "Working out the cost failed. Please try again.");
 }

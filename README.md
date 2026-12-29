@@ -5,10 +5,11 @@
 
 ## Run the backend
 
-Create a file named `.env` in this folder with your OpenAI key:
+Create a file named `.env` in this folder with your OpenAI key and the address of a Postgres database:
 
 ```
 OPENAI_API_KEY=sk-...
+DATABASE_URL=postgresql://...
 ```
 
 Then:
@@ -35,8 +36,14 @@ Open http://localhost:5173.
 
 | API | Takes | Returns |
 |---|---|---|
-| `POST /detect` | `photo` file | The house as JSON |
-| `POST /estimate` | The house, and a material for each part | Size, quantity and cost of each part |
+| `POST /api/signup` | Email and password | The new account, logged in |
+| `POST /api/login` | Email and password | The account, logged in |
+| `POST /api/logout` | | |
+| `GET /api/me` | | The logged-in account |
+| `POST /api/detect` | `photo` file | The house as JSON |
+| `POST /api/estimate` | The house, and a material for each part | Size, quantity and cost of each part |
+
+`/detect` and `/estimate` work only when logged in. The tables are created when the backend starts.
 
 Material and labour rates are in `app/rates.py`.
 

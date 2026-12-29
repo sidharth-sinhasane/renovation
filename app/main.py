@@ -1,14 +1,28 @@
-from fastapi import FastAPI, HTTPException, UploadFile
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+
+from fastapi import Depends, FastAPI, HTTPException, UploadFile
 from PIL import UnidentifiedImageError
 
+from app.auth import current_user, router
+from app.db import create_tables
 from app.detect import detect_house
 from app.estimate import Estimate, EstimateRequest, estimate_cost
 from app.house import House
 
-app = FastAPI(title="House renovation API")
+
+@asynccontextmanager
+async def start(app: FastAPI) -> AsyncIterator[None]:
+    create_tables()
+    yield
 
 
-@app.post("/detect")
+app = FastAPI(title="House renovation API", lifespan=start)
+app.include_router(router)
+logged_in = [Depends(current_user)]
+
+
+@app.post("/api/detect", dependencies=logged_in)
 def detect(photo: UploadFile) -> House:
     """Takes a photo of a house and returns its walls, windows, doors and other parts."""
     try:
@@ -17,7 +31,7 @@ def detect(photo: UploadFile) -> House:
         raise HTTPException(400, "That file is not a photo we can read.")
 
 
-@app.post("/estimate")
+@app.post("/api/estimate", dependencies=logged_in)
 def estimate(request: EstimateRequest) -> Estimate:
     """Takes a house and a material for each part, and returns sizes, quantities and costs."""
     try:
