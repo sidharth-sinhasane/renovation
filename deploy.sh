@@ -24,9 +24,10 @@ PY
 
 echo "Building and uploading the container"
 aws ecr describe-repositories --repository-names $NAME >/dev/null 2>&1 || aws ecr create-repository --repository-name $NAME >/dev/null
-aws ecr get-login-password | docker login --username AWS --password-stdin "$registry"
 docker build --platform linux/amd64 --provenance=false -t "$image" .
-docker push "$image"
+# The login goes straight to Docker, so nothing is saved on this computer
+login=$(printf 'AWS:%s' "$(aws ecr get-login-password)" | base64 | tr -d '\n')
+DOCKER_AUTH_CONFIG="{\"auths\":{\"$registry\":{\"auth\":\"$login\"}}}" docker push "$image"
 
 role=arn:aws:iam::$account:role/$NAME
 if ! aws iam get-role --role-name $NAME >/dev/null 2>&1; then
