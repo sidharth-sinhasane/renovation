@@ -1,20 +1,10 @@
+from math import ceil
+
 from pydantic import BaseModel
 
-from app.house import House, Part
+from app.design import Design, RateEdit
+from app.house import House, Shape
 from app.rates import RATES, Material, Rate
-
-
-class RateEdit(BaseModel):
-    """Prices the user changed. Anything left out keeps its default."""
-
-    material: float | None = None
-    labour: float | None = None
-
-
-class EstimateRequest(BaseModel):
-    house: House
-    choices: dict[str, Material] = {}  # part id -> material
-    rates: dict[Material, RateEdit] = {}
 
 
 class PartEstimate(BaseModel):
@@ -23,38 +13,55 @@ class PartEstimate(BaseModel):
     heightFt: float
     netArea: float
     material: Material | None = None
-    rate: Rate | None = None
     quantity: float = 0
     materialCost: int = 0
     labourCost: int = 0
     total: int = 0
 
 
+class MaterialEstimate(BaseModel):
+    """Totals of one material over all parts that use it."""
+
+    material: Material
+    rate: Rate
+    quantity: float
+    packs: int | None  # litres, tiles or sheets to buy
+    total: int
+
+
 class Estimate(BaseModel):
     parts: list[PartEstimate]
+    materials: list[MaterialEstimate]
     grandTotal: int
 
 
-def estimate_cost(request: EstimateRequest) -> Estimate:
+def estimate_cost(design: Design) -> Estimate:
     """Works out the size of every part, and the cost of the parts that have a material."""
-    house = request.house
+    house = design.house
     ft_per_px = feet_per_pixel(house)
+    rates = {
+        choice.material: RATES[choice.material].model_copy(
+            update=design.rates.get(choice.material, RateEdit()).model_dump(exclude_none=True)
+        )
+        for choice in design.choices.values()
+    }
     parts = []
 
     for part in house.parts:
-        width, height = (px * ft_per_px for px in box(part))
+        width_px, height_px = box(part)
+        width = part.widthFt or width_px * ft_per_px
+        height = part.heightFt or height_px * ft_per_px
         openings = sum(area(p) for p in house.parts if p.parent == part.id)
-        net_area = max(area(part) - openings, 0) * ft_per_px**2
+        # The share of the box around the part that needs covering, times the real size of the box.
+        net_area = max(area(part) - openings, 0) / max(width_px * height_px, 1) * width * height
         result = PartEstimate(id=part.id, widthFt=round(width, 1), heightFt=round(height, 1), netArea=round(net_area, 1))
 
-        if material := request.choices.get(part.id):
-            edit = request.rates.get(material, RateEdit())
-            rate = RATES[material].model_copy(update=edit.model_dump(exclude_none=True))
+        if choice := design.choices.get(part.id):
+            rate = rates[choice.material]
             size = width if rate.unit == "ft" else net_area
             quantity = size * (1 + rate.wastage)
 
-            result.material = material
-            result.rate = rate
+            result.material = choice.material
             result.quantity = round(quantity, 1)
             result.materialCost = round(quantity * rate.material)
             result.labourCost = round(size * rate.labour)
@@ -62,7 +69,19 @@ def estimate_cost(request: EstimateRequest) -> Estimate:
 
         parts.append(result)
 
-    return Estimate(parts=parts, grandTotal=sum(part.total for part in parts))
+    materials = [add_up(material, rate, [part for part in parts if part.material == material]) for material, rate in rates.items()]
+    return Estimate(parts=parts, materials=materials, grandTotal=sum(part.total for part in parts))
+
+
+def add_up(material: Material, rate: Rate, parts: list[PartEstimate]) -> MaterialEstimate:
+    quantity = sum(part.quantity for part in parts)
+    return MaterialEstimate(
+        material=material,
+        rate=rate,
+        quantity=round(quantity, 1),
+        packs=ceil(quantity / rate.packSize) if rate.pack else None,
+        total=sum(part.total for part in parts),
+    )
 
 
 def feet_per_pixel(house: House) -> float:
@@ -72,13 +91,13 @@ def feet_per_pixel(house: House) -> float:
     raise ValueError("The part that sets the scale is missing or has no height.")
 
 
-def box(part: Part) -> tuple[int, int]:
+def box(part: Shape) -> tuple[int, int]:
     """Width and height of the box around a part, in pixels."""
     xs, ys = zip(*part.points)
     return max(xs) - min(xs), max(ys) - min(ys)
 
 
-def area(part: Part) -> float:
+def area(part: Shape) -> float:
     """Area of a part in square pixels (shoelace formula)."""
     corners = zip(part.points, part.points[1:] + part.points[:1])
     return abs(sum(x1 * y2 - x2 * y1 for (x1, y1), (x2, y2) in corners)) / 2

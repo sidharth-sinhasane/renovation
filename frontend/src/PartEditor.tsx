@@ -1,3 +1,4 @@
+import type { PartEstimate } from "./api";
 import type { House, Part } from "./house";
 import { OPTIONS } from "./materials";
 import { NumberInput } from "./NumberInput";
@@ -5,15 +6,14 @@ import { NumberInput } from "./NumberInput";
 type Props = {
   house: House;
   part: Part;
-  heightFt?: number;
+  size?: PartEstimate;
   onChange: (part: Part) => void;
-  onMeasure: (heightFt: number) => void;
   onSendToBack: () => void;
   onDelete: () => void;
 };
 
 /** Corrects a part that was detected wrongly. */
-export function PartEditor({ house, part, heightFt, onChange, onMeasure, onSendToBack, onDelete }: Props) {
+export function PartEditor({ house, part, size, onChange, onSendToBack, onDelete }: Props) {
   const isOpening = part.type === "window" || part.type === "door";
   const setsScale = house.scale.partId === part.id;
 
@@ -44,13 +44,24 @@ export function PartEditor({ house, part, heightFt, onChange, onMeasure, onSendT
           </select>
         </label>
       )}
-      <label>
-        Real height in ft, if you measured it
-        <NumberInput min="0.1" placeholder={heightFt?.toString()} defaultValue={setsScale ? house.scale.heightFt : undefined} onNumber={onMeasure} />
-      </label>
+      <p className="hint">If you measured it, type the real size. This helps for walls seen at an angle and parts close to the camera.</p>
+      <div className="pair">
+        {(["widthFt", "heightFt"] as const).map((side) => (
+          <label key={side}>
+            {side === "widthFt" ? "Width in ft" : "Height in ft"}
+            <NumberInput
+              min="0.1"
+              max="1000"
+              placeholder={size?.[side].toString()}
+              defaultValue={part[side] ?? undefined}
+              onNumber={(value) => onChange({ ...part, [side]: value ?? null })}
+            />
+          </label>
+        ))}
+      </div>
       <button onClick={onSendToBack}>Move behind other parts</button>
       <button onClick={onDelete} disabled={setsScale}>Delete part</button>
-      {setsScale && <p className="hint">All sizes are based on this part. To delete it, enter the real height of another part first.</p>}
+      {setsScale && <p className="hint">All sizes are based on this part. To delete it, choose another part under the photo first.</p>}
     </details>
   );
 }

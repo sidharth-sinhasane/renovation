@@ -28,11 +28,7 @@ export function MaterialPanel({ house, selectedId, choice, size, onSelect, onCho
         </select>
       </label>
 
-      {size && (
-        <p>
-          <strong>{size.widthFt} × {size.heightFt} ft</strong>, {size.netArea} sq ft
-        </p>
-      )}
+      {size && <p className="hint">{size.netArea} sq ft to cover, without windows and doors.</p>}
       {selected && options.length === 0 && <p>This part keeps its original look.</p>}
 
       <div className="materials">
@@ -42,6 +38,10 @@ export function MaterialPanel({ house, selectedId, choice, size, onSelect, onCho
             aria-pressed={choice?.material === material}
             onClick={() => onChoose({ material, color: Object.values(MATERIALS[material].colors)[0] })}
           >
+            <svg viewBox="0 0 90 60">
+              <rect width="90" height="60" fill={Object.values(MATERIALS[material].colors)[0]} />
+              <rect width="90" height="60" fill={`url(#${material})`} />
+            </svg>
             {MATERIALS[material].label}
           </button>
         ))}
@@ -49,6 +49,7 @@ export function MaterialPanel({ house, selectedId, choice, size, onSelect, onCho
 
       {choice && (
         <>
+          <p className="hint">{MATERIALS[choice.material].about}</p>
           <div className="colors">
             {Object.entries(MATERIALS[choice.material].colors).map(([name, color]) => (
               <button

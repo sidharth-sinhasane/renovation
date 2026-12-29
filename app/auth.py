@@ -12,6 +12,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlmodel import Session, delete, select
 
 from app.db import Db, LoginSession, User, engine
+from app.limits import limit
 
 LIFETIME = timedelta(days=30)
 
@@ -54,7 +55,9 @@ def signup(credentials: Credentials, db: Db, response: Response) -> Account:
 
 @router.post("/login")
 def login(credentials: Credentials, db: Db, response: Response) -> Account:
-    user = db.exec(select(User).where(User.email == credentials.email.lower())).first()
+    email = credentials.email.lower()
+    limit(db, f"login {email}", 10, timedelta(minutes=15), "Too many tries. Please wait 15 minutes.")
+    user = db.exec(select(User).where(User.email == email)).first()
     if not user or not passwords.verify(credentials.password, user.password_hash):
         raise HTTPException(401, "Wrong email or password.")
     return start_session(user, db, response)

@@ -1,13 +1,15 @@
 import type { InputHTMLAttributes } from "react";
 
-/** A number box that reports only valid values, so clearing it to type a new number is safe. */
-export function NumberInput({ onNumber, ...props }: InputHTMLAttributes<HTMLInputElement> & { onNumber: (value: number) => void }) {
+type Props = InputHTMLAttributes<HTMLInputElement> & { onNumber: (value?: number) => void };
+
+/** A number box that reports valid numbers, and nothing when it is cleared. */
+export function NumberInput({ onNumber, ...props }: Props) {
   return (
     <input
       type="number"
       step="any"
       {...props}
-      onChange={(e) => e.target.value && e.target.validity.valid && onNumber(Number(e.target.value))}
+      onChange={(e) => e.target.validity.valid && onNumber(e.target.value ? Number(e.target.value) : undefined)}
     />
   );
 }

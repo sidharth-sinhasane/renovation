@@ -4,6 +4,9 @@ export type Part = {
   label: string;
   parent: string | null;
   points: [number, number][];
+  /** The real size, if the user typed it in. */
+  widthFt?: number | null;
+  heightFt?: number | null;
 };
 
 /** The house as data, with points in photo pixels. Same format as app/house.py. */
