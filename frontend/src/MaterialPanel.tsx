@@ -28,7 +28,9 @@ export function MaterialPanel({ house, selectedId, choice, size, onSelect, onCho
         </select>
       </label>
 
-      {size && <p className="hint">{size.netArea} sq ft to cover, without windows and doors.</p>}
+      {size && (
+        <p className="hint">Area: {size.netArea} sq ft{selected?.type === "wall" && ", without windows and doors"}</p>
+      )}
       {selected && options.length === 0 && <p>This part keeps its original look.</p>}
 
       <div className="materials">
